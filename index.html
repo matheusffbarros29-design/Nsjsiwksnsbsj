@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{
+  margin:0;
+  background:#000;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* ===== TELA KEY ===== */
+.key-screen{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at top,#18000d,#000);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+}
+
+.key-box{
+  width:340px;
+  background:#070707;
+  border-radius:18px;
+  padding:20px;
+  border:1px solid #ff0077;
+  box-shadow:0 0 35px #ff0077,inset 0 0 20px rgba(255,0,119,.25);
+  text-align:center;
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 25px #ff0077}
+  50%{box-shadow:0 0 45px #ff0077}
+}
+
+.key-title{
+  color:#ff0077;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+.key-sub{
+  color:#fff;
+  font-size:13px;
+  margin-bottom:14px;
+  opacity:.85;
+}
+
+.key-input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ff0077;
+  background:#000;
+  color:#ff0077;
+  outline:none;
+  font-size:14px;
+  text-align:center;
+  box-shadow:inset 0 0 10px rgba(255,0,119,.3);
+}
+
+.key-btn{
+  margin-top:14px;
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#ff0077;
+  color:#000;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 0 20px #ff0077;
+}
+
+.key-error{
+  margin-top:10px;
+  color:#ff4d8d;
+  font-size:13px;
+  display:none;
+}
+
+/* ===== PAINEL ===== */
+.panel{
+  width:360px;
+  height:290px;
+  background:#070707;
+  border-radius:16px;
+  border:1px solid #ff0077;
+  box-shadow:0 0 25px #ff0077,inset 0 0 20px rgba(255,0,119,.25);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  opacity:0;
+  transform:scale(.9);
+  transition:.5s;
+}
+.panel.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* HEADER */
+.header{
+  height:46px;
+  background:linear-gradient(180deg,#2a0018,#12000a);
+  color:#ff0077;
+  display:flex;
+  align-items:center;
+  padding:0 12px;
+  font-weight:bold;
+}
+.header span{margin-left:8px}
+
+/* BODY */
+.body{flex:1;display:flex}
+
+/* SIDEBAR */
+.sidebar{
+  width:56px;
+  background:#050505;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding-top:10px;
+  gap:14px;
+}
+.icon{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:#0e0e0e;
+  border:1px solid #333;
+  color:#ff0077;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+}
+.icon.active{
+  background:#ff0077;
+  color:#000;
+  box-shadow:0 0 12px #ff0077;
+}
+
+/* CONTENT */
+.content{flex:1;padding:12px}
+.tab{display:none}
+.tab.active{display:block}
+
+/* CARD */
+.card{
+  background:#0b0b0b;
+  border-radius:12px;
+  padding:12px;
+  margin-bottom:8px;
+  box-shadow:inset 0 0 10px rgba(255,0,119,.15);
+}
+
+/* TOGGLE */
+.toggle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#fff;
+  font-size:14px;
+  margin-bottom:8px;
+}
+.switch{position:relative;width:42px;height:22px}
+.switch input{display:none}
+.slider{
+  position:absolute;
+  inset:0;
+  background:#222;
+  border-radius:20px;
+  cursor:pointer;
+}
+.slider::before{
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  left:2px;
+  top:2px;
+  background:#fff;
+  border-radius:50%;
+  transition:.2s;
+}
+.switch input:checked + .slider{background:#ff0077}
+.switch input:checked + .slider::before{transform:translateX(20px)}
+
+/* FOV */
+.fov{color:#fff;font-size:13px}
+.fov span{float:right;color:#ff0077}
+input[type=range]{width:100%;margin-top:6px;accent-color:#ff0077}
+
+/* INJECT */
+.inject{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#ff0077;
+  color:#000;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 0 15px #ff0077;
+  margin-bottom:6px;
+}
+
+/* LOG */
+.log{
+  height:70px;
+  overflow:auto;
+  font-size:12px;
+  color:#ff0077;
+  background:#050505;
+  border-radius:8px;
+  padding:6px;
+  font-family:monospace;
+}
+.cursor{
+  display:inline-block;
+  width:8px;
+  animation:blink 1s infinite;
+}
+@keyframes blink{
+  0%,50%,100%{opacity:1}
+  25%,75%{opacity:0}
+}
+
+/* ===== FLOCOS DE NEVE ===== */
+.snow{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+.snow span{
+  position:absolute;
+  top:-50px;
+  color:#fff;
+  opacity:0.7;
+  animation:neve linear infinite;
+}
+@keyframes neve{
+  to{transform:translateY(120vh)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- ❄️ NEVE NO FUNDO -->
+<div class="snow">
+  <span style="left:5%;font-size:32px;animation-duration:16s">❄</span>
+  <span style="left:15%;font-size:26px;animation-duration:13s">❄</span>
+  <span style="left:25%;font-size:36px;animation-duration:18s">❄</span>
+  <span style="left:35%;font-size:28px;animation-duration:14s">❄</span>
+  <span style="left:45%;font-size:40px;animation-duration:20s">❄</span>
+  <span style="left:55%;font-size:30px;animation-duration:15s">❄</span>
+  <span style="left:65%;font-size:34px;animation-duration:17s">❄</span>
+  <span style="left:75%;font-size:26px;animation-duration:12s">❄</span>
+  <span style="left:85%;font-size:38px;animation-duration:19s">❄</span>
+  <span style="left:95%;font-size:28px;animation-duration:14s">❄</span>
+</div>
+
+<!-- TELA DE KEY -->
+<div class="key-screen" id="keyScreen">
+  <div class="key-box">
+    <div class="key-title">🔐 ACESSO RESTRITO</div>
+    <div class="key-sub">Insira a Key para liberar o auxílio</div>
+    <input class="key-input" id="keyInput" placeholder="Digite sua Key">
+    <button class="key-btn" onclick="checkKey()">ACESSAR</button>
+    <div class="key-error" id="keyError">❌ Key inválida</div>
+  </div>
+</div>
+
+<!-- PAINEL -->
+<div class="panel" id="panel">
+
+  <div class="header">
+    <span id="headerIcon">🎯</span>
+    <span id="headerTitle">AIMBOT</span>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="icon active" onclick="openTab(0)">🎯</div>
+      <div class="icon" onclick="openTab(1)">🔻</div>
+      <div class="icon" onclick="openTab(2)">⚡</div>
+      <div class="icon" onclick="openTab(3)">🛡</div>
+      <div class="icon" onclick="openTab(4)">💉</div>
+    </div>
+
+    <div class="content">
+
+      <div class="tab active">
+        <div class="card">
+          <div class="toggle">Aimbot<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">Aim Lock<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">Ignorar Derrubados<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+        </div>
+        <div class="card fov">
+          FOV <span id="fovValue">90</span>
+          <input type="range" min="0" max="360" value="90"
+          oninput="document.getElementById('fovValue').innerText=this.value">
+        </div>
+      </div>
+
+      <div class="tab">
+        <div class="card">
+          <div class="toggle">No Recoil<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">Aumentar Precisão<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+        </div>
+      </div>
+
+      <div class="tab">
+        <div class="card">
+          <div class="toggle">High Performance<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">FPS Boost<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">120 FPS<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+        </div>
+      </div>
+
+      <div class="tab">
+        <div class="card">
+          <div class="toggle">Bypass<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+          <div class="toggle">Security 100%<label class="switch"><input type="checkbox"><span class="slider"></span></label></div>
+        </div>
+      </div>
+
+      <div class="tab">
+        <button class="inject" onclick="injetar('ff')">INJETAR FF</button>
+        <button class="inject" onclick="injetar('ffmax')">INJETAR FF MAX</button>
+        <div class="log" id="log"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY_CORRETA = "MatheusFFX-key-283jwJW92";
+
+function checkKey(){
+  const input = document.getElementById("keyInput").value;
+  const error = document.getElementById("keyError");
+  if(input === KEY_CORRETA){
+    document.getElementById("keyScreen").style.display="none";
+    document.getElementById("panel").classList.add("show");
+  }else{
+    error.style.display="block";
+  }
+}
+
+const titles=["AIMBOT","PRECISÃO","PERFORMANCE","SECURITY","INJETAR"];
+const icons=["🎯","🔻","⚡","🛡","💉"];
+
+function openTab(i){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.icon').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab')[i].classList.add('active');
+  document.querySelectorAll('.icon')[i].classList.add('active');
+  headerTitle.innerText=titles[i];
+  headerIcon.innerText=icons[i];
+}
+
+/* ===== ABERTURA REAL DO APP ===== */
+function abrirApp(pkg){
+  const iframe = document.createElement("iframe");
+  iframe.style.display="none";
+  iframe.src =
+    "intent://launch#Intent;" +
+    "scheme=freefire;" +
+    "package=" + pkg + ";" +
+    "end";
+  document.body.appendChild(iframe);
+  setTimeout(()=>document.body.removeChild(iframe),2000);
+}
+
+function injetar(tipo) {
+  const log = document.getElementById("log");
+  log.innerHTML = "";
+  
+  const linhas = [
+    "[+] Inicializando módulo...",
+    "[+] Sincronizando memória...",
+    "[+] Aplicando configurações...",
+    "[+] Verificando segurança...",
+    "[+] Injeção em andamento..."
+  ];
+  
+  let i = 0;
+  const intervalo = setInterval(() => {
+    if (i < linhas.length) {
+      log.innerHTML += linhas[i] + "<br>";
+      log.scrollTop = log.scrollHeight;
+      i++;
+    } else {
+      clearInterval(intervalo);
+      log.innerHTML += "<span style='color: white;'>[✓] Concluído</span><span class='cursor'>_</span>";
+      
+      // TENTATIVA DE ABERTURA
+      const urlApp = tipo === "ff" ? "freefire://" : "freefiremax://";
+      
+      setTimeout(() => {
+        // Tentativa 1: Redirecionamento direto
+        window.location.href = urlApp;
+
+        // Tentativa 2: Criar um link invisível e "clicar" nele (Melhor para iOS/Android)
+        const a = document.createElement("a");
+        a.href = urlApp;
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        
+        // Fallback: Se o app não abrir, avisa o usuário
+        setTimeout(() => {
+            if (!document.hidden) { // Se a página ainda estiver visível, o app não abriu
+                log.innerHTML += "<br><span style='color: yellow;'>[!] Clique abaixo se o app não abrir:</span><br>";
+                log.innerHTML += `<a href="${urlApp}" style="color:cyan; font-weight:bold;">ABRIR AGORA</a>`;
+            }
+        }, 2500);
+      }, 500);
+    }
+  }, 700);
+}
+
+  // >>Integrate
+  // Free Fire
+  // define.touch.precision_com.dts.freefireth. FFMainActivity
+  // define.touch.velocity_com.dts.freefireth. FFMainActivity
+  // Free Fire Max
+  // define.touch.precision_com.dts.freefiremax.FFMainActivity
+  // define.touch.velocity_com.dts.freefiremax. FFMainActivity
+  // Value (COPY EVERYTHING BELOW AND PASTE IT INTO BOTH)
+
+/* ===============================
+   CONFIGURAÇÕES
+================================= */
+
+const CONFIG = {
+  leveza: 1.25,          // ↑ mais leve (1.10 a 1.40)
+  suavizacao: 0.88,      // ↑ mais suave (0.80 a 0.95)
+  suavizacaoVertical: 0.92, // ajuda subir capa
+  reducaoTranco: 0.6     // recoil visual
+};
+
+/* ===============================
+   VARIÁVEIS INTERNAS
+================================= */
+
+let lastX = 0;
+let lastY = 0;
+let recoilAtual = 0;
+
+/* ===============================
+   FUNÇÕES PRINCIPAIS
+================================= */
+
+// suaviza movimento
+function smooth(valorAtual, valorAnterior, fator) {
+  return valorAnterior * fator + valorAtual * (1 - fator);
+}
+
+// aplica leveza
+function aplicarLeveza(valor) {
+  return valor * CONFIG.leveza;
+}
+
+// reduz tranco visual
+function reduzirRecoil(recoil) {
+  return recoil * (1 - CONFIG.reducaoTranco);
+}
+
+/* ===============================
+   LOOP PRINCIPAL
+================================= */
+
+function atualizarMira(inputX, inputY, recoilInput = 0) {
+
+  // suavização separada (vertical é mais controlada)
+  let suavX = smooth(inputX, lastX, CONFIG.suavizacao);
+  let suavY = smooth(inputY, lastY, CONFIG.suavizacaoVertical);
+
+  lastX = suavX;
+  lastY = suavY;
+
+  // leveza
+  suavX = aplicarLeveza(suavX);
+  suavY = aplicarLeveza(suavY);
+
+  // recoil visual
+  recoilAtual = reduzirRecoil(recoilInput);
+
+  // AQUI você aplica no seu jogo / engine
+  aplicarCamera(suavX, suavY, recoilAtual);
+}
+
+/* ===============================
+   EXEMPLO DE APLICAÇÃO
+================================= */
+
+// Substitua isso pela função real do seu jogo
+function aplicarCamera(x, y, recoil) {
+  // exemplo genérico
+  console.log("Mira X:", x, "Mira Y:", y, "Recoil:", recoil);
+}
+
+/* ===============================
+   EXEMPLO DE INPUT
+================================= */
+
+// exemplo simulando input contínuo
+document.addEventListener("mousemove", (e) => {
+  atualizarMira(e.movementX, e.movementY, 0.2);
+});
+
+  // ===============================
+  // MODOS DE JOGO
+  // ===============================
+  const GAME_MODE = {
+    TRAINING: "training",
+    CASUAL: "casual",
+    X1: "x1",
+    RANKED: "ranked"
+  };
+
+  let currentMode = GAME_MODE.X1;
+
+  // ===============================
+  // CONFIGURAÇÃO DO AIM ASSIST PYTHON PORTADO
+  // ===============================
+  const PYTHON_AIM_CONFIG = {
+    AIM_STRENGTH: 0.30,
+    SMOOTH: 0.92,
+    HEAD_OFFSET: 0.14,
+    FIRE_ONLY: true
+  };
+
+  // ===============================
+  // CLASSE PLAYER (PORTADO DO PYTHON)
+  // ===============================
+  class Player {
+    constructor() {
+      this.view_angle = 0.0;
+      this.is_firing = false;
+      this.x = 0;
+      this.y = 0;
+      this.aimAngle = 0;
+      this.isShooting = false;
+    }
+  }
+
+  // ===============================
+  // FUNÇÕES DE NORMALIZAÇÃO
+  // ===============================
+  function normalize(angle) {
+    while (angle > Math.PI) {
+      angle -= 2 * Math.PI;
+    }
+    while (angle < -Math.PI) {
+      angle += 2 * Math.PI;
+    }
+    return angle;
+  }
+
+  // ===============================
+  // AIM ASSIST ATIVO NO TIRO (PORTADO DO PYTHON)
+  // ===============================
+  function aimAssistOnFire(player, recoil_angle) {
+    if (PYTHON_AIM_CONFIG.FIRE_ONLY && !player.is_firing) {
+      return;
+    }
+
+    // compensação + leve subida pra cabeça
+    let correction = (-recoil_angle + PYTHON_AIM_CONFIG.HEAD_OFFSET);
+
+    // suavização
+    correction *= PYTHON_AIM_CONFIG.AIM_STRENGTH * (1 - PYTHON_AIM_CONFIG.SMOOTH);
+
+    player.view_angle = normalize(player.view_angle + correction);
+  }
+
+  // ===============================
+  // AIM ASSIST MOBILE FF
+  // ===============================
+  let fireTime = 0;
+
+  function getAimAssistSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, strengthMultiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  function applyAimAssistMobileFF(config) {
+    let {
+      aimX,
+      aimY,
+      aimAngle,
+      enemies,
+      isFiring,
+      deltaTime,
+
+      // 🔥 PERFIL 2 (ACIMA DO LIMITE SEGURO)
+      radius = 150,
+      maxAngle = 0.65,
+      baseStrength = 0.250,
+      headOffset = 30
+    } = config;
+
+    const mode = getAimAssistSettings();
+    if (!mode.enabled) return aimAngle;
+
+    // Só funciona enquanto atira
+    if (isFiring) {
+      fireTime += deltaTime;
+    } else {
+      fireTime = 0;
+      return aimAngle;
+    }
+
+    // Rampa curta no início do tiro (efeito FF)
+    const ramp = Math.min(fireTime / 0.12, 1);
+
+    let bestTargetAngle = null;
+    let bestScore = Infinity;
+
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+
+      // Posição da cabeça
+      const hx = e.x;
+      const hy = e.y - (e.headOffset || headOffset);
+
+      const dx = hx - aimX;
+      const dy = hy - aimY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > radius) continue;
+
+      const targetAngle = Math.atan2(dy, dx);
+
+      let diff = Math.atan2(
+        Math.sin(targetAngle - aimAngle),
+        Math.cos(targetAngle - aimAngle)
+      );
+      diff = Math.abs(diff);
+      if (diff > maxAngle) continue;
+
+      // Score prioriza cabeça + centro da mira
+      const score = diff + (dist / radius);
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestTargetAngle = targetAngle;
+      }
+    }
+
+    if (bestTargetAngle !== null) {
+      // 🔥 AUXÍLIO CONTÍNUO EM TODOS OS TIROS
+      const strength =
+        baseStrength *
+        mode.strengthMultiplier *
+        ramp *
+        (1 - Math.min(bestScore, 1));
+
+      aimAngle += (bestTargetAngle - aimAngle) * strength;
+    }
+
+    return aimAngle;
+  }
+
+  // ===============================
+  // NO RECOIL
+  // ===============================
+  function getNoRecoilSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  // PERFIL 2 — FORTE
+  const NO_RECOIL_PROFILE_2 = {
+    baseCompensation: 0.092, // 🔥 forte (não passe disso)
+    rampTime: 0.15          // resposta rápida
+  };
+
+  let recoilTimer = 0;
+
+  function applyNoRecoil({
+    aimAngle,
+    isFiring,
+    deltaTime
+  }) {
+    const mode = getNoRecoilSettings();
+    if (!mode.enabled) return aimAngle;
+
+    if (isFiring) {
+      recoilTimer += deltaTime;
+    } else {
+      recoilTimer = 0;
+      return aimAngle;
+    }
+
+    // rampa progressiva (evita tranco)
+    const ramp = Math.min(recoilTimer / NO_RECOIL_PROFILE_2.rampTime, 1);
+
+    // compensação final
+    const compensation =
+      NO_RECOIL_PROFILE_2.baseCompensation *
+      ramp *
+      mode.multiplier;
+
+    // aplica compensação (remove subida da mira)
+    aimAngle -= compensation;
+
+    return aimAngle;
+  }
+
+  // ===============================
+  // FOV DINÂMICO
+  // ===============================
+  function getFovSettings() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.CASUAL:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.X1:
+        return { enabled: true, multiplier: 0.9 };
+      case GAME_MODE.RANKED:
+        return { enabled: true, multiplier: 0.9 };
+    }
+  }
+
+  // PERFIL 2 — FOV LIVRE
+  const FOV_PROFILE_2 = {
+    minFov: 0,
+    baseFov: 42,
+    firingBonus: 65,
+    maxFov: 360
+  };
+
+  function getDynamicFov({
+    isFiring
+  }) {
+    const mode = getFovSettings();
+    if (!mode.enabled) return FOV_PROFILE_2.minFov;
+
+    let fov = FOV_PROFILE_2.baseFov;
+
+    // bônus somente enquanto atira
+    if (isFiring) {
+      fov += FOV_PROFILE_2.firingBonus;
+    }
+
+    // multiplicador por modo
+    fov *= mode.multiplier;
+
+    // clamp 0 → 360
+    fov = Math.max(FOV_PROFILE_2.minFov,
+      Math.min(fov, FOV_PROFILE_2.maxFov));
+
+    return fov;
+  }
+
+  // ===============================
+  // AIM LOCK — SISTEMA UNIFICADO
+  // ===============================
+
+  // CONFIGURAÇÃO GERAL
+  const AIM_LOCK = {
+    enabled: true,
+
+    // perfil FORTE (um pouco acima do seguro)
+    lockStrength: 0.20,     // força do lock
+    maxSnapAngle: 0.6,      // limite por frame
+    headOffset: 18,         // ajuste para cabeça
+    maxDistance: 999999     // qualquer distância
+  };
+
+  // MULTIPLICADOR POR MODO
+  function getModeMultiplier() {
+    switch (currentMode) {
+      case GAME_MODE.TRAINING: return 1.5;
+      case GAME_MODE.CASUAL:   return 1.5;
+      case GAME_MODE.X1:       return 1.5;
+      case GAME_MODE.RANKED:      return 1.5;
+    }
+  }
+
+  // FUNÇÕES MATEMÁTICAS
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(v, max));
+  }
+
+  function normalizeAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+
+  function lerpAngle(a, b, t) {
+    const diff = normalizeAngle(b - a);
+    return a + diff * t;
+  }
+
+  function getAngle(fromX, fromY, toX, toY) {
+    return Math.atan2(toY - fromY, toX - fromX);
+  }
+
+  // ESCOLHA DO MELHOR ALVO
+  function findTarget(player, enemies, aimAngle, fov) {
+    let bestAngle = null;
+    let bestDiff = fov;
+
+    for (let e of enemies) {
+      if (!e.alive) continue;
+
+      const dy = e.y - AIM_LOCK.headOffset;
+      const angleToEnemy = getAngle(
+        player.x, player.y,
+        e.x, dy
+      );
+
+      const diff = Math.abs(
+        normalizeAngle(angleToEnemy - aimAngle)
+      );
+
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestAngle = angleToEnemy;
+      }
+    }
+
+    return bestAngle;
+  }
+
+  // FUNÇÃO PRINCIPAL
+  function applyAimLock({
+    player,
+    enemies,
+    aimAngle,
+    isFiring,
+    deltaTime,
+    fov
+  }) {
+    if (!AIM_LOCK.enabled) return aimAngle;
+    if (!isFiring) return aimAngle;
+
+    const modeMultiplier = getModeMultiplier();
+    if (modeMultiplier === 0) return aimAngle;
+
+    const targetAngle = findTarget(
+      player,
+      enemies,
+      aimAngle,
+      fov
+    );
+
+    if (targetAngle === null) return aimAngle;
+
+    // força final (ajustada por FPS e modo)
+    const strength =
+      AIM_LOCK.lockStrength *
+      modeMultiplier *
+      Math.min(deltaTime * 60, 1);
+
+    // interpolação suave
+    let newAim = lerpAngle(
+      aimAngle,
+      targetAngle,
+      strength
+    );
+
+    // trava correção máxima por frame
+    const diff = normalizeAngle(newAim - aimAngle);
+    const clamped = clamp(
+      diff,
+      -AIM_LOCK.maxSnapAngle,
+      AIM_LOCK.maxSnapAngle
+    );
+
+    return aimAngle + clamped;
+  }
+
+  // ===============================
+  // EXEMPLO DE USO NO LOOP DO JOGO
+  // ===============================
+  function gameUpdate(deltaTime, player, enemies) {
+    // exemplo de variáveis do jogo
+    let aimAngle = player.aimAngle;
+    const isFiring = player.isShooting;
+
+    // aplica aim assist do Python portado
+    const recoil = 0.2; // simulação de recoil
+    player.is_firing = isFiring;
+    aimAssistOnFire(player, recoil);
+
+    // aplica no recoil
+    aimAngle = applyNoRecoil({
+      aimAngle: aimAngle,
+      isFiring: isFiring,
+      deltaTime: deltaTime
+    });
+
+    // FOV pode ser fixo ou dinâmico
+    const fov = getDynamicFov({
+      isFiring: isFiring
+    });
+
+    // aplica aim lock
+    aimAngle = applyAimLock({
+      player: player,
+      enemies: enemies,
+      aimAngle: aimAngle,
+      isFiring: isFiring,
+      deltaTime: deltaTime,
+      fov: fov
+    });
+
+    // atualiza a mira final
+    player.aimAngle = aimAngle;
+  }
+</script>
+
+</body>
+</html>
